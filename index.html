@@ -174,7 +174,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 <script>
 var SKEY='work-calendar-session';
 /* 설치용 껍데기 페이지 안에서는 구글 로그인과 분리된 창으로 열리므로, 로그인 상태를 껍데기 쪽에도 맡겨 둔다. */
-var SHELL='https://saehim-lab.github.io';
+var SHELL='https://saehimtax.github.io';
 function keep(s){try{if(s)localStorage.setItem(SKEY,JSON.stringify(s));else localStorage.removeItem(SKEY)}catch(e){}try{if(window.top!==window)window.top.postMessage({wc:'save',s:s||null},SHELL)}catch(e){}}
 var COLORS=['#7fd1b9','#f0a36b','#9aa8ff','#e59ad0','#d5da6a','#7cc4e8','#c9b79c','#ff9a8f'];
 var DOW=['일','월','화','수','목','금','토'];
@@ -270,7 +270,7 @@ function renderLogin(){
     el('details',null,[el('summary',{class:'note',style:'cursor:pointer',text:'휴대폰 홈 화면에 넣는 법'}),
       el('div',{class:'install-guide'},[
         el('p',{class:'note',text:'설치는 아래 주소로 열었을 때만 됩니다. 설치하면 홈 화면에 라츠오브 아이콘이 생깁니다.'}),
-        el('p',{class:'note install-address',text:'https://saehim-lab.github.io/lotsof/'}),
+        el('p',{class:'note install-address',text:'https://saehimtax.github.io/lotsof/'}),
         el('p',{class:'note',text:'카카오톡 안에서 열었다면 먼저 다른 브라우저로 열기를 선택하세요.'}),
         el('p',{class:'note',text:'안드로이드 크롬은 오른쪽 위 점 세 개 메뉴에서 홈 화면에 추가 또는 앱 설치를 고릅니다.'}),
         el('p',{class:'note',text:'삼성 인터넷은 아래쪽 메뉴에서 현재 페이지 추가를 누른 뒤 홈 화면을 고릅니다.'}),
