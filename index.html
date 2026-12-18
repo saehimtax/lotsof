@@ -144,6 +144,7 @@ body{font-size:16px}.shop{font-size:14px}.btn{font-size:15px}.btn.small{font-siz
 @media(max-width:360px){.seg .btn{font-size:13px;padding-left:3px;padding-right:3px}.tile:not(.total) .v{font-size:18px}}
 .btn:disabled{opacity:.5;cursor:default}.suggestion-list{display:flex;flex-direction:column;gap:16px}.suggestion-item{border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}.suggestion-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.suggestion-content{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}.suggestion-item time{display:block;margin-top:8px}#suggestion-text{min-height:180px}
 .account-security{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.account-security strong{font-size:16px;font-weight:500}.account-security p{margin:5px 0 0}.pin-error{color:var(--warn);margin:0}.pin-error:empty{display:none}.install-guide{display:flex;flex-direction:column;gap:12px;margin-top:14px}.install-guide p{margin:0}.install-address{overflow-wrap:anywhere;color:var(--ink)}@media(max-width:640px){.account-security{align-items:flex-start;flex-direction:column;padding:16px}.account-security .btn{align-self:flex-start}}
+.usage-guide{grid-column:1/-1;min-width:0;border:1px solid #ffffff32;border-radius:8px;background:var(--surface);padding:14px 16px}.usage-guide summary{font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}.usage-guide summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.usage-copy{display:flex;flex-direction:column;gap:14px;padding-top:16px}.usage-copy p{margin:0;font-size:14px;line-height:1.8;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}.login .usage-guide{border-color:color-mix(in srgb,var(--brand) 60%,#ffffff50)}
 </style>
 <script>
 /* 구글 페이지를 열지 않고 자료만 주고받는다. 브라우저의 구글 로그인 상태와 상관없이 동작한다. */
@@ -247,6 +248,19 @@ function setData(d){D=d;view={y:d.y,m:d.m};brand({shop:d.shop,color:d.color,logo
 function loadMonth(){run('getMonth',[S.token,view.y,view.m],setData)}
 function logout(){calendarWorker='';S=null;D=null;keep(null);closeDlg();renderLogin()}
 
+function usageGuide(){
+  var paragraphs=[
+  "처음 비밀번호는 본인 생년월일 숫자입니다. 처음 들어온 뒤에는 \"비밀번호 바꾸기\"에서 본인만 아는 숫자로 바꿔 주세요.",
+  "비밀번호는 암호화되어 저장되고 화면 어디에도 표시되지 않습니다. 대표님도 직원 비밀번호를 볼 수 없습니다.",
+  "이 프로그램은 인건비를 신고하는 프로그램이 아닙니다. 그래서 이름, 비밀번호, 근무시간, 시급과 여기서 계산되는 급여만 저장됩니다. 주민등록번호, 전화번호, 계좌번호는 받지 않습니다.",
+  "직원은 본인의 근무와 급여만 볼 수 있습니다. 대표님과 새힘세무회계는 전체를 볼 수 있습니다.",
+  "계산이 이상하거나 부족한 기능이 있으면 위쪽의 \"수정 제안하기\"를 눌러 적어 주세요. 새힘세무회계로 바로 전달됩니다.",
+  "이 프로그램은 새힘세무회계에서 만들었고 관리 책임도 새힘세무회계에 있습니다.",
+  "비밀번호가 걸려 있어 다른 사람이 내용을 볼 수는 없지만, 이 주소는 되도록 다른 곳에 공유하지 말아 주세요."
+];
+  return el('details',{class:'usage-guide'},[el('summary',{text:'이용 안내'}),el('div',{class:'usage-copy'},paragraphs.map(function(text){return el('p',{text:text})}))]);
+}
+
 /* ---------- 로그인 ---------- */
 function renderLogin(){
   calendarWorker='';
@@ -265,7 +279,7 @@ function renderLogin(){
     run('login',[role,name.value,pass.value],function(s){S=s;keep(s);loadMonth()});
   }
   var form=el('form',{class:'card login',onsubmit:go},[logoNode(),el('h1',{text:(B&&B.shop)||'근무달력'}),
-    el('p',{class:'note',text:'누구로 들어오는지 고르고 비밀번호를 넣으세요.'}),seg,nameField,lab('비밀번호',pass),
+    usageGuide(),el('p',{class:'note',text:'누구로 들어오는지 고르고 비밀번호를 넣으세요.'}),seg,nameField,lab('비밀번호',pass),
     el('button',{class:'btn primary',type:'submit',text:'들어가기'}),
     el('details',null,[el('summary',{class:'note',style:'cursor:pointer',text:'휴대폰 홈 화면에 넣는 법'}),
       el('div',{class:'install-guide'},[
@@ -294,6 +308,7 @@ function render(){
   kids.push(el('div',{class:'top'},[
     el('div',{class:'brand'},[logoNode(),el('div',null,[el('div',{class:'shop',text:D.shop+', '+D.name}),el('h1',{text:m?'근무달력과 월 인건비':'내 근무와 급여'})])]),
     el('div',{class:'tools'},tools)]));
+  kids.push(usageGuide());
   kids.push(el('section',{class:'account-security','aria-label':'내 비밀번호'},[el('div',null,[el('strong',{text:'내 비밀번호 관리'}),el('p',{class:'note',text:'처음 받은 비밀번호는 본인이 바꿔 주세요.'})]),el('button',{class:'btn primary',text:'비밀번호 바꾸기',onclick:openPin})]));
   if(D.closed)kids.push(el('div',{class:'banner'},[el('span',{text:'마감된 달입니다. 근무시간을 고칠 수 없습니다.'})]));
   kids.push(el('div',{class:'monthnav'},[
@@ -638,4 +653,5 @@ function basis(){
 </script>
 </body>
 </html>
+
 
