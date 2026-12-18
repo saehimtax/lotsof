@@ -169,21 +169,25 @@ body{font-size:16px}.shop{font-size:14px}.btn{font-size:15px}.btn.small{font-siz
 @media(max-width:500px){.clock-panel{padding:14px}.clock-day{font-size:15px}}
 .pill.near-limit{background:#ffcc7021;color:#ffdc92;border:1px solid #ffcc7055;font-weight:700;white-space:normal}
 
-/* 휴대폰에서는 키보드 위에 남은 영역 안에서 대화창만 스크롤한다. */
+/* 기본은 보이는 영역의 가운데, 키보드가 열린 동안만 위쪽에 맞춘다. */
 @media(max-width:640px), (max-width:960px) and (pointer:coarse){
   #dlg{
     --top-gap:max(10px,env(safe-area-inset-top,0px));
     --bottom-gap:max(10px,env(safe-area-inset-bottom,0px));
     --screen:100vh;
-    position:fixed;inset:auto 0 auto;top:calc(var(--view-top,0px) + var(--top-gap));margin:0 auto;
-    max-height:calc(min(var(--screen),var(--view-height,100vh)) - var(--top-gap) - var(--bottom-gap));
+    --available:calc(min(var(--screen),var(--view-height,100vh)) - var(--top-gap) - var(--bottom-gap));
+    position:fixed;inset:auto 0 auto;margin:0 auto;
+    top:calc(var(--view-top,0px) + var(--top-gap) + var(--available) / 2);
+    transform:translateY(-50%);max-height:var(--available);
     overflow:auto;overscroll-behavior:contain;scroll-padding-block:12px;
   }
+  #dlg.keyboard-open{top:calc(var(--view-top,0px) + var(--top-gap));transform:translateY(0)}
+  #dlg>.dlg:focus{outline:none}
   @supports(height:100dvh){#dlg{--screen:100dvh}}
   #dlg :is(input,select,textarea){font-size:16px}
   #dlg textarea{min-height:min(200px,calc(var(--view-height,var(--screen)) * .48))}
   @media(prefers-reduced-motion:no-preference){
-    #dlg[open]{transition:top .14s ease-out,max-height .14s ease-out}
+    #dlg[open]{transition:top .18s ease-out,transform .18s ease-out,max-height .18s ease-out}
   }
 }
 #sync-note:not(:empty){position:fixed;bottom:14px;right:14px;z-index:100;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 14px;pointer-events:none;font-size:14px}
@@ -291,19 +295,31 @@ function dayMin(key,wid){var a=(D.shifts[key]||{})[wid]||[],t=0;a.forEach(functi
 
 var dlg=document.getElementById('dlg');
 var phoneDialog=matchMedia('(max-width:640px), (max-width:960px) and (pointer:coarse)');
-var dialogFrame=0;
+var dialogFrame=0,dialogBlur=0,restHeight=0,restWidth=0;
+function dialogInput(){
+  var field=document.activeElement;
+  return field&&dlg.contains(field)&&field.matches('input,select,textarea')?field:null;
+}
 function fitDialog(){
   if(!dlg.open||!phoneDialog.matches||dialogFrame)return;
   dialogFrame=requestAnimationFrame(function(){
     dialogFrame=0;
     if(!dlg.open||!phoneDialog.matches)return;
-    var view=window.visualViewport;
+    var view=window.visualViewport,field=dialogInput();
     if(view){
+      // 같은 방향에서 주소창 정도의 작은 높이 변화는 키보드로 보지 않는다.
+      if(Math.abs(window.innerWidth-restWidth)>60){
+        restWidth=window.innerWidth;
+        restHeight=window.innerHeight;
+      }
+      restHeight=Math.max(restHeight,view.height);
       dlg.style.setProperty('--view-top',Math.max(0,view.offsetTop)+'px');
       dlg.style.setProperty('--view-height',view.height+'px');
+      dlg.classList.toggle('keyboard-open',restHeight-view.height>80);
+    }else if(!dialogBlur){
+      dlg.classList.toggle('keyboard-open',!!field&&!field.readOnly);
     }
-    var field=document.activeElement;
-    if(!dlg.contains(field)||!field.matches('input,select,textarea'))return;
+    if(!field)return;
     var box=dlg.getBoundingClientRect(),r=field.getBoundingClientRect();
     var delta=r.bottom>box.bottom-12?r.bottom-box.bottom+12:Math.min(0,r.top-box.top-12);
     if(delta)dlg.scrollTop+=delta;
@@ -314,14 +330,35 @@ if(window.visualViewport){
   visualViewport.addEventListener('scroll',fitDialog);
 }
 window.addEventListener('resize',fitDialog);
-dlg.addEventListener('focusin',fitDialog);
+dlg.addEventListener('focusin',function(){
+  if(dialogInput()){clearTimeout(dialogBlur);dialogBlur=0}
+  fitDialog();
+});
+dlg.addEventListener('focusout',function(){
+  if(window.visualViewport||!phoneDialog.matches)return;
+  clearTimeout(dialogBlur);
+  dialogBlur=setTimeout(function(){dialogBlur=0;fitDialog()},140);
+});
 dlg.addEventListener('transitionend',function(e){
   if(e.target===dlg&&e.propertyName==='max-height')fitDialog();
 });
 function openDlg(node){
+  var phone=phoneDialog.matches,opening=!dlg.open;
+  if(phone&&opening){
+    var view=window.visualViewport;
+    restWidth=window.innerWidth;
+    restHeight=view?view.height:window.innerHeight;
+    dlg.classList.remove('keyboard-open');
+    dlg.style.setProperty('--view-top',(view?Math.max(0,view.offsetTop):0)+'px');
+    dlg.style.setProperty('--view-height',view?view.height+'px':'var(--screen)');
+  }
   dlg.replaceChildren(node);
-  if(!dlg.open)dlg.showModal();
-  if(phoneDialog.matches){dlg.scrollTop=0;fitDialog()}
+  // 모바일에서 showModal이 첫 칸에 자동으로 키보드를 띄우지 않게 한다.
+  var focusBox=phone&&opening&&node.querySelector('input,select,textarea');
+  if(focusBox){node.tabIndex=-1;node.setAttribute('autofocus','')}
+  if(opening)dlg.showModal();
+  if(focusBox){node.removeAttribute('autofocus');node.removeAttribute('tabindex')}
+  if(phone){dlg.scrollTop=0;fitDialog()}
 }
 function closeDlg(){if(dlg.open)dlg.close()}
 function ask(msg,yes,onYes){
