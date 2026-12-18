@@ -283,7 +283,8 @@ function render(){
   var app=document.getElementById('app'),kids=[],m=mgr();
   if(!m||!D.workers.some(function(w){return w.id===calendarWorker}))calendarWorker='';
   var tools=m?[
-    el('button',{class:'btn',text:'직원, 설정',onclick:openSettings}),
+    el('button',{class:'btn',text:'직원 추가',onclick:openWorkers}),
+    el('button',{class:'btn',text:'가게 설정',onclick:openShopSettings}),
     el('button',{class:'btn',text:'정리해서 보내기',onclick:openExport}),
     el('button',{class:'btn',text:D.closed?'마감 풀기':'이 달 마감',onclick:toggleClosed})]
     :[];
@@ -317,7 +318,7 @@ function render(){
       el('td',{class:'num',style:'font-weight:700',text:won(x.total)}),
       el('td',null,[el('button',{class:'btn small',text:'근로내용',onclick:function(){openDetail(x)}})])]));
   });
-  if(!D.rows.length)tb.appendChild(el('tr',null,[el('td',{colspan:7,style:'text-align:left',text:'직원이 없습니다. 「직원, 설정」에서 직원을 추가하세요.'})]));
+  if(!D.rows.length)tb.appendChild(el('tr',null,[el('td',{colspan:7,style:'text-align:left',text:'직원이 없습니다. 「직원 추가」에서 직원을 추가하세요.'})]));
   var tbl=[el('thead',null,[el('tr',null,['직원','시급','근무시간','기본급','주휴수당','합계',''].map(function(t){return el('th',{text:t})}))]),tb];
   if(m)tbl.push(el('tfoot',null,[el('tr',null,[el('td',{text:'합계'}),el('td'),el('td',{class:'num',text:dur(D.sum.min)}),
     el('td',{class:'num',text:won(D.sum.basePay)}),el('td',{class:'num',text:won(D.sum.holPay)}),el('td',{class:'num',text:won(D.sum.total)}),el('td')])]));
@@ -474,7 +475,9 @@ function openDetail(x){
 }
 
 /* ---------- 직원, 설정 (대표와 새힘) ---------- */
-function openSettings(){
+function openWorkers(){openSettings('workers')}
+function openShopSettings(){openSettings('shop')}
+function openSettings(mode){
   var box=el('div',{class:'dlg'});
   function after(d){setData(d);draw();toast('저장했습니다.')}
   function workerBox(w){
@@ -498,18 +501,23 @@ function openSettings(){
     return el('div',{class:'box'},[isNew?el('h3',{text:'직원 추가'}):who(w),hist,el('div',{class:'grid '+(isNew?'g4':'g3')},fields),el('div',{class:'foot'},btns)]);
   }
   function draw(){
+    var kids=[];
+    if(mode==='shop'){
     var shop=el('input',{id:'st-shop',type:'text',value:D.shop}),
         ws=el('select',{id:'st-ws'},DOW.map(function(d,i){return el('option',{value:i,text:d+'요일',selected:D.weekStart===i})})),
         unit=el('select',{id:'st-unit'},[1,5,10,15,30].map(function(u){return el('option',{value:u,text:u+'분',selected:D.unit===u})})),
         color=el('input',{id:'st-color',type:'color',value:D.color||'#004331',style:'padding:2px;height:36px'}),
         logo=el('input',{id:'st-logo',type:'text',maxlength:16,value:D.logo||'',placeholder:'예: lots of'});
-    var kids=[el('h2',{text:'직원, 설정'}),
+    kids=[el('h2',{text:'가게 설정'}),
       el('div',{class:'grid g3'},[lab('가게 이름',shop),lab('한 주가 시작하는 요일',ws),lab('근무시간 입력 단위',unit),lab('가게 색',color),lab('로고 글자 (띄어쓰기로 줄 나눔)',logo)]),
       el('div',{class:'foot'},[el('button',{class:'btn small primary',text:'가게 설정 저장',onclick:function(){
         run('saveShop',[S.token,{shop:shop.value,weekStart:Number(ws.value),unit:Number(unit.value),color:color.value,logo:logo.value},D.y,D.m],after)}})])];
+    }else{
+    kids.push(el('h2',{text:'직원 추가'}));
     D.workers.filter(function(w){return w.active}).forEach(function(w){kids.push(workerBox(w))});
     kids.push(workerBox(null));
     kids.push(el('p',{class:'note',text:'주 약정시간은 근로계약서에 정한 1주 근로시간입니다. 넣으면 그 시간으로 주휴수당을 계산하고, 비워 두면 그 주에 실제 일한 시간으로 계산합니다. 직원은 이름과 비밀번호로 들어와 본인 근무와 본인 급여만 봅니다.'}));
+    }
     kids.push(el('div',{class:'foot'},[el('button',{class:'btn primary',text:'닫기',onclick:closeDlg})]));
     box.replaceChildren.apply(box,kids);
   }
