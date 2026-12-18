@@ -152,6 +152,21 @@ body{font-size:16px}.shop{font-size:14px}.btn{font-size:15px}.btn.small{font-siz
 .payroll-panel{grid-column:2;min-width:0}.payroll-panel>summary{font-size:20px;cursor:pointer;font-weight:500}.payroll-panel>p{margin:16px 0}.payroll-list{display:flex;flex-direction:column;gap:8px;margin:18px 0}.payroll-row{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;min-width:0}.payroll-face{position:relative;display:grid;grid-template-columns:1.2fr repeat(5,minmax(0,1fr));gap:12px;padding:16px;background:var(--surface);touch-action:pan-y;cursor:pointer;transition:transform .19s ease-out;min-width:0}.payroll-person{grid-column:1/-1}.payroll-value{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px;overflow-wrap:anywhere}.payroll-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.payroll-row.held{border-color:var(--ink);box-shadow:0 5px 14px #0008}.payroll-row.dragging{overflow:visible;z-index:4}.payroll-row.dragging .payroll-face,.payroll-row.swiping .payroll-face{transition:none}.payroll-row.drop-target{outline:2px solid var(--muted)}.payroll-trash{position:absolute;right:18px;top:24px;z-index:5;color:#ff635b;opacity:0;pointer-events:none;transition:opacity .15s}.swiping .payroll-trash{opacity:1}.trash-icon{display:block;width:17px;height:20px;border:2px solid currentColor;border-radius:0 0 3px 3px;position:relative}.trash-icon:before{content:'';position:absolute;left:-4px;top:-6px;width:21px;border-top:2px solid currentColor}.trash-icon:after{content:'';position:absolute;left:3px;top:-10px;width:7px;height:4px;border:2px solid currentColor;border-bottom:0}.payroll-add{border:1px dashed var(--line);border-radius:6px;background:transparent;padding:18px;text-align:left;font-size:15px;white-space:nowrap}.payroll-total{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}.payroll-face:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}@media(max-width:1100px){.payroll-face{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.payroll-panel{grid-column:auto}}@media(max-width:640px){.payroll-face{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:14px}.payroll-value{font-size:14px}.payroll-value:last-of-type{font-weight:600}}@media(prefers-reduced-motion:reduce){.payroll-face,.payroll-trash{transition:none}}
 .payroll-face{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;will-change:transform}.payroll-row{transition:transform .19s ease-out,box-shadow .19s ease-out}.payroll-row.tracking .payroll-face{transition:none}.payroll-row.dragging{transition:none;box-shadow:0 12px 28px #0009}.payroll-row.shifting{will-change:transform}.payroll-row.swiping .payroll-face{transition:transform .19s ease-out}.payroll-row.tracking.swiping .payroll-face{transition:none}.payroll-trash{transition:opacity .19s ease-out,transform .19s ease-out;will-change:opacity,transform}.payroll-row.tracking .payroll-trash{transition:none}.payroll-row.threshold .payroll-trash{color:#ff302a}@media(prefers-reduced-motion:reduce){.payroll-row,.payroll-face,.payroll-trash,.payroll-row.swiping .payroll-face{transition:none!important}}
 .payroll-face{grid-template-columns:1.3fr repeat(5,minmax(0,1fr));padding:14px 12px;align-items:center;gap:12px}.payroll-person{grid-column:auto;min-width:0}.payroll-controls{display:none}.payroll-person .who{gap:4px;font-size:14px}.payroll-value{font-size:14px}.payroll-trash{top:50%;right:16px;margin-top:-20px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f54242;color:#fff}.payroll-trash svg{width:24px;height:24px}.payroll-row{background:#551e22}.payroll-row.restore-row{background:#143b2b}.restore-row .payroll-trash{left:16px;right:auto;background:#279c68;color:#fff}.payroll-row.threshold .payroll-trash{color:#fff;filter:brightness(1.18)}.payroll-row.held{box-shadow:0 12px 24px #0008}.archive-face{display:block!important}.archive-face .box{border:0;padding:0}@media(max-width:1100px){.payroll-face{grid-template-columns:minmax(0,1fr) auto}.payroll-value:not(.payroll-sum){display:none}.payroll-sum>.note{display:none}.payroll-sum{white-space:nowrap}.payroll-person .retirement-label{font-size:13px}.payroll-face{min-height:64px}}@media(max-width:640px){.payroll-face{grid-template-columns:minmax(0,1fr) auto;padding:12px;gap:8px}.payroll-value{font-size:14px}.payroll-person .who{font-size:14px}}
+
+.clock-panel{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;margin-bottom:14px;font-variant-numeric:tabular-nums}
+.clock-panel h2{font-size:20px;margin:0}
+.clock-panel .punch{min-height:58px;font-size:22px;width:100%}
+.clock-list{max-height:210px;overflow:auto}
+.clock-day{padding:10px 0;border-top:1px solid var(--line)}
+.clock-day{display:grid;grid-template-columns:minmax(0,1fr) 62px 66px;gap:6px;overflow-wrap:anywhere;text-align:right}
+.clock-day :first-child{text-align:left}
+.clock-panel summary{cursor:pointer;font-size:20px;font-weight:700}
+.clock-panel .note{margin:6px 0 0}
+.clock-fields{display:grid;gap:14px;margin:16px 0}
+.clock-fields .time{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.clock-fields select{min-width:0;width:100%}
+.clock-total{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:500px){.clock-panel{padding:14px}.clock-day{font-size:15px}}
 </style>
 <script>
 /* 구글 페이지를 열지 않고 자료만 주고받는다. 브라우저의 구글 로그인 상태와 상관없이 동작한다. */
@@ -303,6 +318,68 @@ function renderLogin(){
 }
 
 /* ---------- 본 화면 ---------- */
+var clockRequest=0;
+function clockDate(k){return k.slice(0,4)+'년 '+Number(k.slice(5,7))+'월 '+Number(k.slice(8))+'일'}
+function clockDialog(now){
+  var total=el('div',{class:'clock-total','aria-live':'polite'});
+  var rest=el('input',{type:'number',min:0,step:1,value:0,inputmode:'numeric',id:'clock-rest',oninput:update});
+  function pick(id,end,step,value,label){
+    var field=el('select',{id:'clock-'+id,'aria-label':label,onchange:update});
+    opts(field,0,end,step,value);
+    field.options[0].textContent='';
+    return field;
+  }
+  var sh=pick('sh',23,1,'','출근 시'), sm=pick('sm',59,now.unit,'','출근 분');
+  var eh=pick('eh',23,1,Number(now.time.slice(0,2)),'퇴근 시'), em=pick('em',59,now.unit,Number(now.time.slice(3)),'퇴근 분');
+  var submit=el('button',{class:'btn primary',text:'확인',onclick:function(){
+    submit.disabled=true;
+    var shift={s:pad(Number(sh.value))+':'+pad(Number(sm.value)),e:pad(Number(eh.value))+':'+pad(Number(em.value)),b:Number(rest.value)};
+    run('clockOut',[S.token,D.meId,now.date,shift],function(data){closeDlg();setData(data)},function(){closeDlg()});
+  }});
+  function update(){
+    var filled=[sh,sm,eh,em].every(function(field){return field.value!==''});
+    var min=(eh.value-sh.value)*60+(em.value-sm.value);
+    if(min<=0)min+=1440;
+    min-=Number(rest.value);
+    total.textContent=filled&&rest.validity.valid?'오늘 근무시간 '+dur(Math.max(0,min)):'';
+    submit.disabled=!filled||!rest.validity.valid||min<=0;
+  }
+  update();
+  openDlg(el('div',{class:'dlg'},[
+    el('h2',{text:clockDate(now.date)}),el('strong',{text:'근무를 마감하시겠습니까?'}),
+    el('div',{class:'clock-fields'},[
+      lab('출근 (시, 분)',el('div',{class:'time'},[sh,sm])),
+      lab('퇴근 (시, 분)',el('div',{class:'time'},[eh,em])),
+      lab('휴게시간 (분)',rest),total]),
+    el('div',{class:'foot'},[el('button',{class:'btn',text:'취소',onclick:closeDlg}),submit])]));
+}
+function drawAttendance(panel,data){
+  var prev=panel.querySelector('details'),list=panel.querySelector('.clock-list');
+  var y=scrollY,position=list?list.scrollTop:0,day=el('div',{class:'clock-list'});
+  function line(name,s,e){
+    day.appendChild(el('div',{class:'clock-day'},[name,s,e].map(function(t){return el('span',{text:t})})));
+  }
+  if(data.today.length)line('직원','출근','퇴근');
+  else day.appendChild(el('p',{class:'note',text:'오늘 적힌 근무가 없습니다.'}));
+  data.today.forEach(function(r){
+    if(r.s)line(r.name,r.s,r.e);
+    else day.appendChild(el('div',{class:'clock-day'},[el('span',{text:r.name}),el('span',{style:'grid-column:2/4',text:dur(r.min)})]));
+  });
+  panel.replaceChildren(el('details',{open:prev?prev.open:true},[el('summary',{text:'오늘 근무 '+dayTitle(data.date)}),day]));
+  day.scrollTop=position;
+  window.scrollTo({top:y,behavior:'instant'});
+}
+function refreshClock(){
+  var panel=document.getElementById('clock-panel');
+  if(document.hidden||!S||!mgr()||!panel)return;
+  var request=++clockRequest;
+  quietOrderCall('getAttendance',[S.token],function(data){
+    if(request===clockRequest&&panel.isConnected&&!document.hidden)drawAttendance(panel,data);
+  },function(){});
+}
+setInterval(refreshClock,60000);
+document.addEventListener('visibilitychange',refreshClock);
+
 function render(target){
   var savedScroll=target?null:scrollY;
   var app=target||document.getElementById('app'),kids=[],m=mgr();
@@ -318,6 +395,14 @@ function render(target){
   kids.push(el('div',{class:'top'},[
     el('div',{class:'brand'},[logoNode(),el('div',null,[el('div',{class:'shop',text:D.shop+', '+D.name}),el('h1',{text:m?'근무달력과 월 인건비':'내 근무와 급여'})])]),
     el('div',{class:'tools'},tools)]));
+  var panel=el('section',{id:'clock-panel',class:'clock-panel'});
+  kids.push(panel);
+  if(!target){
+    if(m)panel.appendChild(el('h2',{text:'오늘 근무'}));
+    else panel.appendChild(el('button',{class:'btn primary punch',text:'퇴근',onclick:function(){
+      run('getClock',[S.token],clockDialog);
+    }}));
+  }
   kids.push(usageGuide());
   kids.push(el('section',{class:'account-security','aria-label':'내 비밀번호'},[el('div',null,[el('strong',{text:'내 비밀번호 관리'}),el('p',{class:'note',text:'처음 받은 비밀번호는 본인이 바꿔 주세요.'})]),el('button',{class:'btn primary',text:'비밀번호 바꾸기',onclick:openPin})]));
   if(D.closed)kids.push(el('div',{class:'banner'},[el('span',{text:'마감된 달입니다. 근무시간을 고칠 수 없습니다.'})]));
@@ -389,6 +474,7 @@ function render(target){
   kids.push(el('div',{class:'card calendar'},cal));
   kids.push(basis());
   app.replaceChildren.apply(app,kids);
+  if(!target&&m)refreshClock();
   if(savedScroll!==null)window.scrollTo({top:savedScroll,behavior:'instant'});
 }
 function tile(k,v,cls){return el('div',{class:'tile'+(cls?' '+cls:'')},[el('div',{class:'k',text:k}),el('div',{class:'v num',text:v})])}
