@@ -149,6 +149,7 @@ body{font-size:16px}.shop{font-size:14px}.btn{font-size:15px}.btn.small{font-siz
 .worker-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;touch-action:pan-y}.worker-order{display:flex;gap:6px}.worker-heading.swiping{background:var(--warn-soft)}
 .worker-sort-list{display:flex;flex-direction:column;gap:8px}.worker-sort-row{touch-action:none;user-select:none;border:1px solid var(--line);border-radius:6px;padding:12px 10px;background:var(--surface);cursor:grab}.worker-sort-row.dragging{position:relative;z-index:3;cursor:grabbing;box-shadow:0 8px 22px #0008;border-color:var(--ink);background:#363034}.worker-sort-row.drag-target{outline:2px solid var(--muted);outline-offset:1px}
 .worker-identity{flex-wrap:wrap}.retirement-label{font-size:13px;font-weight:400;white-space:nowrap}.worker-sort-row .worker-identity{flex:1;min-width:0}.worker-sort-row .worker-order{flex:none}
+.payroll-panel{grid-column:2;min-width:0}.payroll-panel>summary{font-size:20px;cursor:pointer;font-weight:500}.payroll-panel>p{margin:16px 0}.payroll-list{display:flex;flex-direction:column;gap:8px;margin:18px 0}.payroll-row{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;min-width:0}.payroll-face{position:relative;display:grid;grid-template-columns:1.2fr repeat(5,minmax(0,1fr));gap:12px;padding:16px;background:var(--surface);touch-action:none;cursor:pointer;transition:transform .2s ease;min-width:0}.payroll-person{grid-column:1/-1}.payroll-value{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:14px;overflow-wrap:anywhere}.payroll-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.payroll-row.held{border-color:var(--ink);box-shadow:0 5px 14px #0008}.payroll-row.dragging{overflow:visible;z-index:4}.payroll-row.dragging .payroll-face,.payroll-row.swiping .payroll-face{transition:none}.payroll-row.drop-target{outline:2px solid var(--muted)}.payroll-trash{position:absolute;right:18px;top:24px;z-index:5;color:#ff635b;opacity:0;pointer-events:none;transition:opacity .15s}.swiping .payroll-trash{opacity:1}.trash-icon{display:block;width:17px;height:20px;border:2px solid currentColor;border-radius:0 0 3px 3px;position:relative}.trash-icon:before{content:'';position:absolute;left:-4px;top:-6px;width:21px;border-top:2px solid currentColor}.trash-icon:after{content:'';position:absolute;left:3px;top:-10px;width:7px;height:4px;border:2px solid currentColor;border-bottom:0}.payroll-add{border:1px dashed var(--line);border-radius:6px;background:transparent;padding:18px;text-align:left;font-size:15px;white-space:nowrap}.payroll-total{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}.payroll-face:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}@media(max-width:1100px){.payroll-face{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:900px){.payroll-panel{grid-column:auto}}@media(max-width:640px){.payroll-face{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:14px}.payroll-value{font-size:14px}.payroll-value:last-of-type{font-weight:600}}@media(prefers-reduced-motion:reduce){.payroll-face,.payroll-trash{transition:none}}
 </style>
 <script>
 /* 구글 페이지를 열지 않고 자료만 주고받는다. 브라우저의 구글 로그인 상태와 상관없이 동작한다. */
@@ -304,7 +305,6 @@ function render(){
   var app=document.getElementById('app'),kids=[],m=mgr();
   if(!m||!D.workers.some(function(w){return w.id===calendarWorker}))calendarWorker='';
   var tools=m?[
-    el('button',{class:'btn',text:'직원 추가',onclick:openWorkers}),
     el('button',{class:'btn',text:'가게 설정',onclick:openShopSettings}),
     el('button',{class:'btn',text:'정리해서 보내기',onclick:openExport}),
     el('button',{class:'btn',text:D.closed?'마감 풀기':'이 달 마감',onclick:toggleClosed})]
@@ -344,7 +344,7 @@ function render(){
   var tbl=[el('thead',null,[el('tr',null,['직원','시급','근무시간','기본급','주휴수당','합계',''].map(function(t){return el('th',{text:t})}))]),tb];
   if(m)tbl.push(el('tfoot',null,[el('tr',null,[el('td',{text:'합계'}),el('td'),el('td',{class:'num',text:dur(D.sum.min)}),
     el('td',{class:'num',text:won(D.sum.basePay)}),el('td',{class:'num',text:won(D.sum.holPay)}),el('td',{class:'num',text:won(D.sum.total)}),el('td')])]));
-  kids.push(el('div',{class:'card'},[el('h2',{text:m?'직원별 급여':'내 급여'}),el('div',{class:'scroll'},[el('table',null,tbl)])]));
+  kids.push(m?payrollPanel():el('div',{class:'card'},[el('h2',{text:'내 급여'}),el('div',{class:'scroll'},[el('table',null,tbl)])]));
 
   /* 달력 */
   var cal=[el('h2',{text:'근무시간 달력'}),el('p',{class:'note',style:'margin:-6px 0 10px',text:m?'날짜를 누르면 그날 근무시간을 넣거나 고칠 수 있습니다.':'날짜를 눌러 내 근무시간을 넣으세요.'})];
@@ -497,59 +497,58 @@ function openDetail(x){
 }
 
 /* ---------- 직원, 설정 (대표와 새힘) ---------- */
+
+function openEmployee(w){run('getWorkerList',[S.token,D.y,D.m],function(list){openSettings('edit',list,w.id)})}
+var payrollOrderPending=null,payrollOrderSaving=false,payrollOrderConfirmed=null;
+function quietOrderCall(fn,args,ok,bad){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(bad);r[fn].apply(r,args)}
+function applyPayrollOrder(ids){var rank=Object.create(null);ids.forEach(function(id,i){rank[id]=i});D.workers.sort(function(a,b){return rank[a.id]-rank[b.id]});D.rows.sort(function(a,b){return rank[a.id]-rank[b.id]});render()}
+function savePayrollOrder(ordered){
+  if(!payrollOrderConfirmed)payrollOrderConfirmed=D.workers.map(function(w){return w.id});
+  payrollOrderPending={ids:ordered.slice(),token:S.token,y:D.y,m:D.m};applyPayrollOrder(ordered);flushPayrollOrder();
+}
+function flushPayrollOrder(){
+  if(payrollOrderSaving||!payrollOrderPending)return;
+  var job=payrollOrderPending;payrollOrderPending=null;payrollOrderSaving=true;
+  function failed(e){payrollOrderSaving=false;payrollOrderPending=null;if(S&&S.token===job.token&&D.y===job.y&&D.m===job.m)applyPayrollOrder(payrollOrderConfirmed);payrollOrderConfirmed=null;toast(String(e&&e.message||e)+' 순서를 되돌렸습니다.')}
+  quietOrderCall('getWorkerOrder',[job.token],function(ids){var i=0;ids=ids.map(function(id){return job.ids.indexOf(id)>=0?job.ids[i++]:id});quietOrderCall('reorderWorkers',[job.token,ids,job.y,job.m],function(data){
+    payrollOrderSaving=false;payrollOrderConfirmed=data.workers.map(function(w){return w.id});
+    if(payrollOrderPending){flushPayrollOrder()}else{payrollOrderConfirmed=null;if(S&&S.token===job.token&&D.y===job.y&&D.m===job.m)setData(data)}
+  },failed)},failed);
+}
+function payrollPanel(){
+  var panel=el('details',{class:'card payroll-panel',open:true},[el('summary',{text:'직원별 급여'}),el('p',{class:'note',text:'눌러서 수정하고 길게 눌러 순서를 바꿉니다. 오른쪽으로 밀면 퇴사를 확인합니다.'})]);
+  var list=el('div',{class:'payroll-list'});
+  D.rows.forEach(function(x,index){
+    var w=workerOf(x.id),row=el('div',{class:'payroll-row','data-worker-id':w.id}),face=el('div',{class:'payroll-face',tabindex:0,'aria-label':w.name+' 직원 수정'});
+    var trash=el('span',{class:'payroll-trash','aria-hidden':'true'},[el('span',{class:'trash-icon'})]);row.appendChild(trash);
+    var name=el('div',{class:'payroll-person'},[who(w),x.underMin?el('span',{class:'pill warn',text:'최저임금 미달'}):null]);
+    var controls=el('div',{class:'payroll-controls'},[-1,1].map(function(step){return el('button',{type:'button',class:'btn small','aria-label':w.name+(step<0?' 위로':' 아래로'),text:step<0?'위로':'아래로',disabled:step<0?index===0:index===D.rows.length-1,onclick:function(){var ids=D.rows.map(function(r){return r.id}),a=ids[index];ids[index]=ids[index+step];ids[index+step]=a;savePayrollOrder(ids)}})}));
+    controls.appendChild(el('button',{class:'btn small',text:'근로내용',onclick:function(){openDetail(x)}}));
+    face.appendChild(name);
+    [['시급',won(w.wage)],['근무시간',dur(x.min)],['기본급',won(x.basePay)],['주휴수당',x.holPay?won(x.holPay)+' ('+dur(x.holMin)+')':'없음'],['합계',won(x.total)]].forEach(function(pair){face.appendChild(el('div',{class:'payroll-value'},[el('span',{class:'note',text:pair[0]}),el('span',{class:'num',text:pair[1]})]))});face.appendChild(controls);row.appendChild(face);list.appendChild(row);
+    face.addEventListener('keydown',function(e){if(e.target===face&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEmployee(w)}});
+    var g=null,suppressClick=false;
+    function reset(){if(g)clearTimeout(g.timer);g=null;row.classList.remove('held','swiping','dragging');face.style.transform='';list.querySelectorAll('.drop-target').forEach(function(e){e.classList.remove('drop-target')})}
+    face.addEventListener('pointerdown',function(e){if(e.button>0||e.target.closest('button'))return;g={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientY,held:false,mode:'',target:w.id};face.setPointerCapture(e.pointerId);g.timer=setTimeout(function(){if(g&&!g.mode){g.held=true;row.classList.add('held')}},300)});
+    face.addEventListener('pointermove',function(e){if(!g||g.id!==e.pointerId)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.mode&&(Math.abs(dx)>10||Math.abs(dy)>10)){clearTimeout(g.timer);g.mode=Math.abs(dx)>Math.abs(dy)?'swipe':g.held?'drag':'scroll';row.classList.toggle('dragging',g.mode==='drag')}
+      if(g.mode==='swipe'){row.classList.toggle('swiping',dx>0&&w.active);face.style.transform='translateX('+Math.max(0,Math.min(dx,180))+'px)'}
+      if(g.mode==='scroll')window.scrollBy(0,g.last-e.clientY);
+      if(g.mode==='drag'){face.style.transform='translateY('+dy+'px)';var distance=Math.abs(dy);g.target=w.id;list.querySelectorAll('.payroll-row').forEach(function(other){other.classList.remove('drop-target');if(other===row)return;var r=other.getBoundingClientRect(),d=Math.abs(e.clientY-(r.top+r.height/2));if(d<distance){distance=d;g.target=other.getAttribute('data-worker-id')}});var target=list.querySelector('[data-worker-id="'+g.target+'"]');if(target&&target!==row)target.classList.add('drop-target');if(e.clientY<50)window.scrollBy(0,-15);if(e.clientY>innerHeight-50)window.scrollBy(0,15)}g.last=e.clientY;
+    });
+    face.addEventListener('pointerup',function(e){if(!g||g.id!==e.pointerId)return;var mode=g.mode,dx=e.clientX-g.x,dy=Math.abs(e.clientY-g.y),target=g.target,held=g.held;suppressClick=true;reset();if(mode==='swipe'&&w.active&&dx>=Math.max(90,Math.min(150,row.clientWidth*.35))&&dy<45){askRetirement(w,function(date){run('saveWorker',[S.token,{id:w.id,name:w.name,contract:w.contract,active:false,retiredOn:date},D.y,D.m],function(d){closeDlg();setData(d)})})}else if(mode==='drag'&&target!==w.id){var ids=D.rows.map(function(r){return r.id}),from=ids.indexOf(w.id),to=ids.indexOf(target);ids.splice(from,1);ids.splice(to,0,w.id);savePayrollOrder(ids)}else if(!mode&&!held)openEmployee(w)});
+    face.addEventListener('pointercancel',reset);
+    face.addEventListener('click',function(e){if(e.target.closest('button'))return;if(suppressClick){suppressClick=false;return}openEmployee(w)});
+  });
+  list.appendChild(el('button',{class:'payroll-add',text:'새 직원 추가',onclick:function(){openSettings('new',[])}}));panel.appendChild(list);
+  panel.appendChild(el('div',{class:'payroll-total'},[el('span',{text:'합계'}),el('span',{class:'num',text:dur(D.sum.min)+'  '+won(D.sum.total)})]));
+  panel.appendChild(el('button',{class:'btn small',text:'퇴사한 직원 보기',onclick:openWorkers}));return panel;
+}
+
 function openWorkers(){run('getWorkerList',[S.token,D.y,D.m],function(workers){openSettings('workers',workers)})}
 function openShopSettings(){openSettings('shop')}
-function openSettings(mode,staffList){
+function openSettings(mode,staffList,selectedId){
   var box=el('div',{class:'dlg'});
-  function after(d){setData(d);if(mode==='workers')run('getWorkerList',[S.token,D.y,D.m],function(workers){staffList=workers;draw()});else draw();toast('저장했습니다.')}
-  function moveWorker(w,step){
-    var active=staffList,i=active.findIndex(function(item){return item.id===w.id}),other=active[i+step];
-    if(!other)return;
-    run('getWorkerOrder',[S.token],function(ids){
-      var a=ids.indexOf(w.id),b=ids.indexOf(other.id);
-      if(a<0||b<0){toast('직원 목록이 바뀌었습니다. 창을 다시 열어 주세요.');return}
-      ids[a]=other.id;ids[b]=w.id;
-      run('reorderWorkers',[S.token,ids,D.y,D.m],after);
-    });
-  }
-  function workerLine(w){
-    var active=staffList,index=active.findIndex(function(item){return item.id===w.id});
-    var line=el('div',{class:'worker-heading worker-sort-row','data-worker-id':w.id},[who(w,true),el('div',{class:'worker-order'},[-1,1].map(function(step){return el('button',{type:'button',class:'btn small','aria-label':w.name+(step<0?' 위로':' 아래로'),text:step<0?'위로':'아래로',disabled:step<0?index===0:index===active.length-1,onclick:function(){moveWorker(w,step)}})}))]);
-    var gesture=null;
-    function clean(){if(gesture)clearTimeout(gesture.timer);gesture=null;line.classList.remove('dragging','swiping');line.style.transform='';box.querySelectorAll('.drag-target').forEach(function(e){e.classList.remove('drag-target')})}
-    function retireLine(){if(!w.active)return;askRetirement(w,function(date){run('saveWorker',[S.token,{id:w.id,name:w.name,contract:w.contract,active:false,retiredOn:date},D.y,D.m],after);openDlg(box)})}
-    line.addEventListener('pointerdown',function(e){
-      if(e.button>0||e.target.closest('button'))return;
-      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,drag:false,moved:false,target:w.id};
-      line.setPointerCapture(e.pointerId);
-      gesture.timer=setTimeout(function(){if(!gesture||gesture.moved)return;gesture.drag=true;line.classList.add('dragging')},450);
-    });
-    line.addEventListener('pointermove',function(e){
-      var g=gesture;if(!g||g.id!==e.pointerId)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;
-      if(g.drag){
-        line.style.transform='translateY('+dy+'px)';
-        var nearest=null,distance=Math.abs(e.clientY-g.y);g.target=w.id;
-        box.querySelectorAll('.worker-sort-row').forEach(function(row){if(row===line)return;var r=row.getBoundingClientRect(),d=Math.abs(e.clientY-(r.top+r.height/2));row.classList.remove('drag-target');if(d<distance){nearest=row;distance=d}});
-        if(nearest){g.target=nearest.getAttribute('data-worker-id');nearest.classList.add('drag-target')}
-        var bounds=dlg.getBoundingClientRect();if(e.clientY<bounds.top+35)dlg.scrollTop-=12;if(e.clientY>bounds.bottom-35)dlg.scrollTop+=12;
-      }else if(Math.abs(dx)>10||Math.abs(dy)>10){
-        g.moved=true;clearTimeout(g.timer);
-        if(Math.abs(dy)>Math.abs(dx))dlg.scrollTop-=e.clientY-g.lastY;
-        line.classList.toggle('swiping',dx>40&&Math.abs(dy)<40);
-      }
-      g.lastY=e.clientY;
-    });
-    line.addEventListener('pointerup',function(e){
-      var g=gesture;if(!g||g.id!==e.pointerId)return;var dx=e.clientX-g.x,dy=Math.abs(e.clientY-g.y),drag=g.drag,target=g.target;clean();
-      if(drag){
-        if(target===w.id||dy<15)return;
-        var ordered=active.map(function(item){return item.id}),from=ordered.indexOf(w.id),to=ordered.indexOf(target);ordered.splice(from,1);ordered.splice(to,0,w.id);
-        run('getWorkerOrder',[S.token],function(ids){var next=0;ids=ids.map(function(id){return ordered.indexOf(id)>=0?ordered[next++]:id});run('reorderWorkers',[S.token,ids,D.y,D.m],after)});
-      }else if(dx>=Math.max(100,line.clientWidth*.45)&&dy<40&&dx>dy*2)retireLine();
-    });
-    line.addEventListener('pointercancel',clean);
-    return line;
-  }
+  function after(d){setData(d);if(mode==='edit'||mode==='new'){closeDlg();toast('저장했습니다.');return}if(mode==='workers')run('getWorkerList',[S.token,D.y,D.m],function(workers){staffList=workers;draw()});else draw();toast('저장했습니다.')}
   function workerBox(w){
     var isNew=!w;
     w=w||{id:'',name:'',contract:0,wage:D.minWage||'',active:true,history:[]};
@@ -562,9 +561,9 @@ function openSettings(mode,staffList){
     function send(active,retiredOn){
       run('saveWorker',[S.token,{id:w.id,name:n.value,contract:c.value,pin:pin.value,active:active,retiredOn:retiredOn,wage:g.value,wageFrom:f.value},D.y,D.m],after);
     }
-    var fields=isNew?[lab('이름',n),lab('시급 (원)',g),lab('주 약정시간',c),lab('비밀번호',pin)]
+    var fields=isNew?[lab('이름',n),lab('시급 (원)',g),lab('주 약정시간',c),lab('생년월일 6자리 (처음 비밀번호)',pin)]
                     :[lab('이름',n),lab('주 약정시간',c),lab('새 시급 (원)',g),lab('새 시급 적용 시작일',f),lab('비밀번호 다시 정하기',pin)];
-    var btns=[el('button',{class:'btn small primary',text:isNew?'직원 추가':'저장',onclick:function(){send(true)}})];
+    var btns=[el('button',{class:'btn small primary',text:isNew?'직원 추가':w.active?'저장':'재직으로',onclick:function(){send(true)}})];
     function retire(){askRetirement(w,function(date){send(false,date);openDlg(box)})}
     if(!isNew&&w.active)btns.unshift(el('button',{class:'btn small danger',text:'퇴사 처리',onclick:retire}));
     var hist=isNew?null:el('p',{class:'note num',text:'지금 시급 '+won(w.wage)+(w.history.length>1?', 이력: '+w.history.map(function(h){return (h[0]==='2000-01-01'?'처음':h[0]+'부터')+' '+won(h[1])}).join(', '):'')});
@@ -582,10 +581,11 @@ function openSettings(mode,staffList){
       el('div',{class:'grid g3'},[lab('가게 이름',shop),lab('한 주가 시작하는 요일',ws),lab('근무시간 입력 단위',unit),lab('가게 색',color),lab('로고 글자 (띄어쓰기로 줄 나눔)',logo)]),
       el('div',{class:'foot'},[el('button',{class:'btn small primary',text:'가게 설정 저장',onclick:function(){
         run('saveShop',[S.token,{shop:shop.value,weekStart:Number(ws.value),unit:Number(unit.value),color:color.value,logo:logo.value},D.y,D.m],after)}})])];
+    }else if(mode==='edit'||mode==='new'){
+      kids.push(el('h2',{text:mode==='new'?'새 직원 추가':'직원 수정'}));
+      kids.push(workerBox(mode==='new'?null:staffList.find(function(w){return w.id===selectedId})));
     }else{
     kids.push(el('h2',{text:'직원 추가'}));
-    kids.push(el('p',{class:'note',text:'직원 이름 줄을 길게 눌러 위아래로 옮깁니다. 바로 오른쪽으로 길게 밀면 퇴사를 확인합니다. 위로와 아래로 단추도 쓸 수 있습니다.'}));
-    kids.push(el('div',{class:'worker-sort-list'},staffList.map(workerLine)));
     staffList.forEach(function(w){kids.push(workerBox(w))});
     kids.push(workerBox(null));
     kids.push(el('p',{class:'note',text:'주 약정시간은 근로계약서에 정한 1주 근로시간입니다. 넣으면 그 시간으로 주휴수당을 계산하고, 비워 두면 그 주에 실제 일한 시간으로 계산합니다. 직원은 이름과 비밀번호로 들어와 본인 근무와 본인 급여만 봅니다.'}));
