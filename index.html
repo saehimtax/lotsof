@@ -146,6 +146,9 @@ body{font-size:16px}.shop{font-size:14px}.btn{font-size:15px}.btn.small{font-siz
 .account-security{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.account-security strong{font-size:16px;font-weight:500}.account-security p{margin:5px 0 0}.pin-error{color:var(--warn);margin:0}.pin-error:empty{display:none}.install-guide{display:flex;flex-direction:column;gap:12px;margin-top:14px}.install-guide p{margin:0}.install-address{overflow-wrap:anywhere;color:var(--ink)}@media(max-width:640px){.account-security{align-items:flex-start;flex-direction:column;padding:16px}.account-security .btn{align-self:flex-start}}
 .usage-guide{grid-column:1/-1;min-width:0;border:1px solid #ffffff32;border-radius:8px;background:var(--surface);padding:14px 16px}.usage-guide summary{font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}.usage-guide summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.usage-copy{display:flex;flex-direction:column;gap:14px;padding-top:16px}.usage-copy p{margin:0;font-size:14px;line-height:1.8;color:var(--ink);word-break:keep-all;overflow-wrap:break-word}.login .usage-guide{border-color:color-mix(in srgb,var(--brand) 60%,#ffffff50)}
 .login-guides{display:flex;flex-direction:column;gap:10px}.installation-guide{min-width:0;border:1px solid #ffffff32;border-radius:8px;background:var(--surface);padding:14px 16px}.installation-guide summary{font-size:16px;font-weight:600;cursor:pointer;white-space:normal;word-break:keep-all;line-height:1.7}.installation-guide summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.usage-copy p{white-space:pre-line}.login-guides .usage-guide{border-color:#ffffff32}
+.worker-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;touch-action:pan-y}.worker-order{display:flex;gap:6px}.worker-heading.swiping{background:var(--warn-soft)}
+.worker-sort-list{display:flex;flex-direction:column;gap:8px}.worker-sort-row{touch-action:none;user-select:none;border:1px solid var(--line);border-radius:6px;padding:12px 10px;background:var(--surface);cursor:grab}.worker-sort-row.dragging{position:relative;z-index:3;cursor:grabbing;box-shadow:0 8px 22px #0008;border-color:var(--ink);background:#363034}.worker-sort-row.drag-target{outline:2px solid var(--muted);outline-offset:1px}
+.worker-identity{flex-wrap:wrap}.retirement-label{font-size:13px;font-weight:400;white-space:nowrap}.worker-sort-row .worker-identity{flex:1;min-width:0}.worker-sort-row .worker-order{flex:none}
 </style>
 <script>
 /* 구글 페이지를 열지 않고 자료만 주고받는다. 브라우저의 구글 로그인 상태와 상관없이 동작한다. */
@@ -234,7 +237,10 @@ function logoNode(){var t=(B&&B.logo)||'';if(!t)return null;return el('div',{cla
 function mgr(){return D&&D.role!=='worker'}
 function colorOf(id){var i=0;D.workers.forEach(function(w,n){if(w.id===id)i=n});return COLORS[i%COLORS.length]}
 function workerOf(id){var x=null;D.workers.forEach(function(w){if(w.id===id)x=w});return x}
-function who(w){return el('span',{class:'who'},[el('span',{class:'dot',style:'background:'+colorOf(w.id)}),el('span',{text:w.name})])}
+function retirementLabel(w,always){if(w.active)return '';if(!w.retiredOn)return '(퇴사)';if(!always&&w.retiredOn.slice(0,7)!==D.y+'-'+pad(D.m+1))return '';var date=parse(w.retiredOn);return '('+String(date.getFullYear()).slice(-2)+'년 '+(date.getMonth()+1)+'월 퇴사)'}
+function who(w,always){return el('span',{class:'who worker-identity'},[el('span',{class:'dot',style:'background:'+colorOf(w.id)}),el('span',{text:w.name}),retirementLabel(w,always)?el('span',{class:'retirement-label',text:retirementLabel(w,always)}):null])}
+function askRetirement(w,onYes){ask(w.name+'을(를) 퇴사 처리할까요? 지난 근무 기록은 남고, 로그인은 막힙니다.','퇴사 처리',function(){if(!isDateInput.value){toast('퇴사일을 다시 고르세요.');openDlg(content);return}onYes(isDateInput.value)});var content=dlg.firstElementChild,isDateInput=el('input',{id:'retirement-date',type:'date',value:keyOf(new Date())});content.insertBefore(lab('퇴사일',isDateInput),content.querySelector('.foot'))}
+
 function dayMin(key,wid){var a=(D.shifts[key]||{})[wid]||[],t=0;a.forEach(function(s){t+=s.min});return t}
 
 var dlg=document.getElementById('dlg');
@@ -326,7 +332,7 @@ function render(){
   D.rows.forEach(function(x){
     var w=workerOf(x.id);
     tb.appendChild(el('tr',null,[
-      el('td',null,[m?el('button',{type:'button',class:'worker-link','aria-label':w.name+' 달력 보기','aria-pressed':calendarWorker===w.id?'true':'false',onclick:function(){selectCalendarWorker(w.id);document.querySelector('.calendar').scrollIntoView({block:'start',behavior:'smooth'})}},[who(w)]):who(w),w.active?null:el('span',{class:'pill off',style:'margin-left:6px',text:'퇴사'}),
+      el('td',null,[m?el('button',{type:'button',class:'worker-link','aria-label':w.name+' 달력 보기','aria-pressed':calendarWorker===w.id?'true':'false',onclick:function(){selectCalendarWorker(w.id);document.querySelector('.calendar').scrollIntoView({block:'start',behavior:'smooth'})}},[who(w)]):who(w),null,
         x.underMin?el('span',{class:'pill warn',style:'margin-left:6px',text:'최저임금 미달'}):null]),
       el('td',{class:'num',text:won(w.wage)}),el('td',{class:'num',text:dur(x.min)}),
       el('td',{class:'num',text:won(x.basePay)}),
@@ -359,7 +365,7 @@ function render(){
         'aria-label':(dt.getMonth()+1)+'월 '+dt.getDate()+'일 근무시간',onclick:function(){openDay(k)}},
         [el('span',{class:'d num'+(dt.getDay()===0?' sun':''),text:(out?(dt.getMonth()+1)+'/':'')+dt.getDate()})]);
       D.workers.forEach(function(w){if(!calendarIncludes(w.id))return;var v=dayMin(k,w.id);if(v>0)cell.appendChild(
-        el('span',{class:'chip'},[el('span',{class:'dot',style:'background:'+colorOf(w.id)}),el('span',{class:'nm',text:w.name}),el('span',{class:'hh num',text:hm(v)})]))});
+        el('span',{class:'chip'},[el('span',{class:'dot',style:'background:'+colorOf(w.id)}),el('span',{class:'nm',text:w.name+(retirementLabel(w,false)?' '+retirementLabel(w,false):'')}),el('span',{class:'hh num',text:hm(v)})]))});
       days.appendChild(cell);
     })(addDays(st,i));
     var strip=el('div',{class:'strip'});
@@ -491,11 +497,59 @@ function openDetail(x){
 }
 
 /* ---------- 직원, 설정 (대표와 새힘) ---------- */
-function openWorkers(){openSettings('workers')}
+function openWorkers(){run('getWorkerList',[S.token,D.y,D.m],function(workers){openSettings('workers',workers)})}
 function openShopSettings(){openSettings('shop')}
-function openSettings(mode){
+function openSettings(mode,staffList){
   var box=el('div',{class:'dlg'});
-  function after(d){setData(d);draw();toast('저장했습니다.')}
+  function after(d){setData(d);if(mode==='workers')run('getWorkerList',[S.token,D.y,D.m],function(workers){staffList=workers;draw()});else draw();toast('저장했습니다.')}
+  function moveWorker(w,step){
+    var active=staffList,i=active.findIndex(function(item){return item.id===w.id}),other=active[i+step];
+    if(!other)return;
+    run('getWorkerOrder',[S.token],function(ids){
+      var a=ids.indexOf(w.id),b=ids.indexOf(other.id);
+      if(a<0||b<0){toast('직원 목록이 바뀌었습니다. 창을 다시 열어 주세요.');return}
+      ids[a]=other.id;ids[b]=w.id;
+      run('reorderWorkers',[S.token,ids,D.y,D.m],after);
+    });
+  }
+  function workerLine(w){
+    var active=staffList,index=active.findIndex(function(item){return item.id===w.id});
+    var line=el('div',{class:'worker-heading worker-sort-row','data-worker-id':w.id},[who(w,true),el('div',{class:'worker-order'},[-1,1].map(function(step){return el('button',{type:'button',class:'btn small','aria-label':w.name+(step<0?' 위로':' 아래로'),text:step<0?'위로':'아래로',disabled:step<0?index===0:index===active.length-1,onclick:function(){moveWorker(w,step)}})}))]);
+    var gesture=null;
+    function clean(){if(gesture)clearTimeout(gesture.timer);gesture=null;line.classList.remove('dragging','swiping');line.style.transform='';box.querySelectorAll('.drag-target').forEach(function(e){e.classList.remove('drag-target')})}
+    function retireLine(){if(!w.active)return;askRetirement(w,function(date){run('saveWorker',[S.token,{id:w.id,name:w.name,contract:w.contract,active:false,retiredOn:date},D.y,D.m],after);openDlg(box)})}
+    line.addEventListener('pointerdown',function(e){
+      if(e.button>0||e.target.closest('button'))return;
+      gesture={id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,drag:false,moved:false,target:w.id};
+      line.setPointerCapture(e.pointerId);
+      gesture.timer=setTimeout(function(){if(!gesture||gesture.moved)return;gesture.drag=true;line.classList.add('dragging')},450);
+    });
+    line.addEventListener('pointermove',function(e){
+      var g=gesture;if(!g||g.id!==e.pointerId)return;var dx=e.clientX-g.x,dy=e.clientY-g.y;
+      if(g.drag){
+        line.style.transform='translateY('+dy+'px)';
+        var nearest=null,distance=Math.abs(e.clientY-g.y);g.target=w.id;
+        box.querySelectorAll('.worker-sort-row').forEach(function(row){if(row===line)return;var r=row.getBoundingClientRect(),d=Math.abs(e.clientY-(r.top+r.height/2));row.classList.remove('drag-target');if(d<distance){nearest=row;distance=d}});
+        if(nearest){g.target=nearest.getAttribute('data-worker-id');nearest.classList.add('drag-target')}
+        var bounds=dlg.getBoundingClientRect();if(e.clientY<bounds.top+35)dlg.scrollTop-=12;if(e.clientY>bounds.bottom-35)dlg.scrollTop+=12;
+      }else if(Math.abs(dx)>10||Math.abs(dy)>10){
+        g.moved=true;clearTimeout(g.timer);
+        if(Math.abs(dy)>Math.abs(dx))dlg.scrollTop-=e.clientY-g.lastY;
+        line.classList.toggle('swiping',dx>40&&Math.abs(dy)<40);
+      }
+      g.lastY=e.clientY;
+    });
+    line.addEventListener('pointerup',function(e){
+      var g=gesture;if(!g||g.id!==e.pointerId)return;var dx=e.clientX-g.x,dy=Math.abs(e.clientY-g.y),drag=g.drag,target=g.target;clean();
+      if(drag){
+        if(target===w.id||dy<15)return;
+        var ordered=active.map(function(item){return item.id}),from=ordered.indexOf(w.id),to=ordered.indexOf(target);ordered.splice(from,1);ordered.splice(to,0,w.id);
+        run('getWorkerOrder',[S.token],function(ids){var next=0;ids=ids.map(function(id){return ordered.indexOf(id)>=0?ordered[next++]:id});run('reorderWorkers',[S.token,ids,D.y,D.m],after)});
+      }else if(dx>=Math.max(100,line.clientWidth*.45)&&dy<40&&dx>dy*2)retireLine();
+    });
+    line.addEventListener('pointercancel',clean);
+    return line;
+  }
   function workerBox(w){
     var isNew=!w;
     w=w||{id:'',name:'',contract:0,wage:D.minWage||'',active:true,history:[]};
@@ -505,16 +559,16 @@ function openSettings(mode){
         g=el('input',{id:p+'-g',type:'number',min:0,step:10,inputmode:'numeric',value:isNew?w.wage:'',placeholder:isNew?'':'바꿀 때만'}),
         f=el('input',{id:p+'-f',type:'date'}),
         pin=el('input',{id:p+'-p',type:'text',inputmode:'numeric',autocomplete:'off',placeholder:isNew?'숫자 6자리 이상':'바꿀 때만'});
-    function send(active){
-      run('saveWorker',[S.token,{id:w.id,name:n.value,contract:c.value,pin:pin.value,active:active,wage:g.value,wageFrom:f.value},D.y,D.m],after);
+    function send(active,retiredOn){
+      run('saveWorker',[S.token,{id:w.id,name:n.value,contract:c.value,pin:pin.value,active:active,retiredOn:retiredOn,wage:g.value,wageFrom:f.value},D.y,D.m],after);
     }
     var fields=isNew?[lab('이름',n),lab('시급 (원)',g),lab('주 약정시간',c),lab('비밀번호',pin)]
                     :[lab('이름',n),lab('주 약정시간',c),lab('새 시급 (원)',g),lab('새 시급 적용 시작일',f),lab('비밀번호 다시 정하기',pin)];
     var btns=[el('button',{class:'btn small primary',text:isNew?'직원 추가':'저장',onclick:function(){send(true)}})];
-    if(!isNew)btns.unshift(el('button',{class:'btn small danger',text:'퇴사 처리',onclick:function(){
-      ask(w.name+'을(를) 퇴사 처리할까요? 지난 근무 기록은 남고, 로그인은 막힙니다.','퇴사 처리',function(){send(false);openDlg(box)})}}));
+    function retire(){askRetirement(w,function(date){send(false,date);openDlg(box)})}
+    if(!isNew&&w.active)btns.unshift(el('button',{class:'btn small danger',text:'퇴사 처리',onclick:retire}));
     var hist=isNew?null:el('p',{class:'note num',text:'지금 시급 '+won(w.wage)+(w.history.length>1?', 이력: '+w.history.map(function(h){return (h[0]==='2000-01-01'?'처음':h[0]+'부터')+' '+won(h[1])}).join(', '):'')});
-    return el('div',{class:'box'},[isNew?el('h3',{text:'직원 추가'}):who(w),hist,el('div',{class:'grid '+(isNew?'g4':'g3')},fields),el('div',{class:'foot'},btns)]);
+    return el('div',{class:'box'},[isNew?el('h3',{text:'직원 추가'}):who(w,true),hist,el('div',{class:'grid '+(isNew?'g4':'g3')},fields),el('div',{class:'foot'},btns)]);
   }
   function draw(){
     var kids=[];
@@ -530,7 +584,9 @@ function openSettings(mode){
         run('saveShop',[S.token,{shop:shop.value,weekStart:Number(ws.value),unit:Number(unit.value),color:color.value,logo:logo.value},D.y,D.m],after)}})])];
     }else{
     kids.push(el('h2',{text:'직원 추가'}));
-    D.workers.filter(function(w){return w.active}).forEach(function(w){kids.push(workerBox(w))});
+    kids.push(el('p',{class:'note',text:'직원 이름 줄을 길게 눌러 위아래로 옮깁니다. 바로 오른쪽으로 길게 밀면 퇴사를 확인합니다. 위로와 아래로 단추도 쓸 수 있습니다.'}));
+    kids.push(el('div',{class:'worker-sort-list'},staffList.map(workerLine)));
+    staffList.forEach(function(w){kids.push(workerBox(w))});
     kids.push(workerBox(null));
     kids.push(el('p',{class:'note',text:'주 약정시간은 근로계약서에 정한 1주 근로시간입니다. 넣으면 그 시간으로 주휴수당을 계산하고, 비워 두면 그 주에 실제 일한 시간으로 계산합니다. 직원은 이름과 비밀번호로 들어와 본인 근무와 본인 급여만 봅니다.'}));
     }
@@ -654,5 +710,6 @@ function basis(){
 </script>
 </body>
 </html>
+
 
 
